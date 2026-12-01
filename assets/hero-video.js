@@ -107,6 +107,7 @@
         maxMaxBufferLength: 16,
         maxBufferSize: 0,               /* seconds decide, not its 60 MB */
         backBufferLength: Infinity,     /* the second pass plays from memory */
+        autoStartLoad: false,
         abrEwmaDefaultEstimate: 8000000,
         capLevelToPlayerSize: true
       });
@@ -117,7 +118,18 @@
         if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
         else hls.startLoad();
       });
-      hls.on(Hls.Events.MANIFEST_PARSED, function () { ready = true; play(); });
+      hls.on(Hls.Events.MANIFEST_PARSED, function (_, d) {
+        /* Start on the large picture. Left to itself hls.js times the playlists
+           - files of 2 KB, so it measures latency - and on the live site opened
+           with 12 s of 540p on a line that carries 1080p. A line that is slower
+           than that is found out by the first segment, which hls.js abandons
+           for a smaller one. navigator.connection.downlink is not asked: in a
+           fresh Chrome it answered under 6 Mbps on localhost. */
+        hls.startLevel = d.levels.length - 1;
+        hls.startLoad();
+        ready = true;
+        play();
+      });
       hls.loadSource(url);
       hls.attachMedia(v);
     } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
