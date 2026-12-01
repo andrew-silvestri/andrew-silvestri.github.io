@@ -1066,7 +1066,7 @@ aside.marginalia img { width: 18px; height: 18px; vertical-align: -4px; margin-r
   will-change: opacity;
   transition: opacity 300ms linear;
 }
-body.home.hero-idle #hero { opacity: 0; }
+body.home.hero-idle #hero { opacity: 0; }   /* hero.js only: the film stays (hero-video.js) */
 #hero .hero-layer { position: absolute; inset: 0; }
 /* The video hero (assets/hero-video.js, 2026-11-15). The script sets top to
    the navband's height and height to the band's, so the film fills the band
@@ -1083,13 +1083,31 @@ body.home.hero-idle #hero { opacity: 0; }
   background: #25262c;   /* median of the poster (hero-nocturne-v9.webp) */
 }
 body.home:not(.hero-live) #hero video { display: none; }
-/* The Sound button. A zero-height, full-width row at the band's bottom edge:
+/* The end of the film dissolves to its first frame (hero-video.js). In takes
+   1.3 s, inside the 1.5 s the sound takes to fade; out is quicker, because by
+   then the film is moving underneath. */
+#hero .hero-dissolve {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+#hero .hero-dissolve.on { opacity: 1; transition: opacity 1300ms ease-in-out; }
+body.home:not(.hero-live) #hero .hero-dissolve { display: none; }
+/* The Sound button, on screen for the whole page because the film (and its
+   sound) is. Wide: fixed at the film's bottom corner, as the film is fixed. At
+   960 and below the paper covers the film, so the row stays in the flow at the
+   band's bottom edge and sticks under the navband when it gets there; past the
+   film it is the icon alone, so that it covers as little text as it can. It is
+   a zero-height, full-width row:
    full width so the button reaches the film's corner rather than the band's
    782px measure, above the band (z 1) so it takes the click, and outside #hero
    because #hero is aria-hidden and pointer-events:none. An opaque ground so the
    contrast is a fact a test can measure: #efe9df on #141210. The caption and
    the button go with the film when JS is off. */
-body.home .herosound { position: relative; z-index: 2; height: 0; }
+body.home .herosound { position: fixed; left: 0; right: 0; top: var(--hero-end, 100vh); z-index: 2; height: 0; }
 body.home .herosound button {
   position: absolute;
   right: 16px;
@@ -1111,6 +1129,12 @@ body.home .herosound button {
 body.home .herosound button[hidden] { display: none; }
 body.home .herosound button:focus-visible { outline: 2px solid #efe9df; outline-offset: 2px; }
 body.home .herosound svg { width: 16px; height: 16px; }
+@media (max-width: 960px) {
+  body.home .herosound { position: sticky; top: calc(var(--hero-top, 0px) + 68px); }
+  body.home .herosound button { min-height: 44px; border-radius: 22px; }
+  body.home.hero-past .herosound button { width: 44px; padding: 0; justify-content: center; right: 8px; }
+  body.home.hero-past .herosound span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 body.home .herosound [aria-pressed="true"] .snd-off,
 body.home .herosound [aria-pressed="false"] .snd-on { display: none; }
 body.home:not(.hero-live) .herosound,

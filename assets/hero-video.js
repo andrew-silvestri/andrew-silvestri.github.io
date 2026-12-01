@@ -9,10 +9,21 @@
  * (.herosound, in index.html, outside #hero because #hero is aria-hidden and
  * pointer-events:none) unmutes it - a click is the gesture that allows audio.
  * The button exists only while the film can play: hidden with JS off, under
- * reduced motion and under Data Saver, as the film is. With sound on, leaving
- * the band still pauses it: sound from a picture nobody can see, with its
- * control scrolled away, is the worse failure. The audio fades out over the
- * last 1.5 s so the loop does not cut mid-phrase.
+ * reduced motion and under Data Saver, as the film is. It
+ * stays on screen for the whole page (style.css, .herosound), so sound never
+ * outlives its control. The audio fades out over the last 1.5 s so the loop
+ * does not cut mid-phrase.
+ *
+ * THE FILM STAYS. Since 2026-12-01 (Andrew's request) scrolling down neither
+ * fades nor pauses it: it plays on in the margins either side of the paper. The
+ * one pause left is where nobody can tell: the paper covering the whole width
+ * (phones), the band scrolled away, and the sound off. hero-idle is hero.js's.
+ *
+ * THE LOOP. The last 1.5 s dissolve to the poster, which is frame 0, and the
+ * film starts again under it; so the jump, and any wait for the seek, happens
+ * behind a picture of where it lands. A class on an <img> and not a second
+ * <video>: one decoder, one download. The version before both changes is the
+ * tag hero-v1-fade.
  *
  * THIS REVERSES A DECISION hero.js's header records - "Nothing is a video" -
  * and the reversal is Andrew's own, made on 2026-11-15. hero.js is kept, unloaded,
@@ -25,9 +36,6 @@
  *    measured for hero.js on 2026-09-07). Do not make it async.
  *  - The band is measured, not computed from a constant: the navband's height
  *    changes when the nav collapses below 620.
- *  - Leaving the band FADES the hero (body.hero-idle, 300ms in style.css) and
- *    pauses it after the fade; a stopped picture in the margins reads as a crash,
- *    a fade reads as a departure.
  *  - The motion contract (motion.js): with data-motion="off" nothing plays and
  *    nothing is downloaded but the poster, which is the video's first frame.
  *    "motionchange" tears playback down or brings it back.
@@ -43,7 +51,7 @@
  * more than a few segments past where they stopped watching, and a line too
  * slow for the large picture steps down to a small one instead of stalling.
  * The versions, in assets/nocturne-v9-30/:
- *   av1.m3u8    720p30 and 540p30, AV1 10-bit - where the machine says it
+ *   av1.m3u8    720p30 and 576p30, AV1 10-bit - where the machine says it
  *               decodes AV1 smoothly and in hardware (mediaCapabilities)
  *   h264.m3u8   720p30 and 540p30 - everything else
  *   phone.m3u8  540p30 only - under 700px, where the band is ~390x219
@@ -66,6 +74,7 @@
   var root = document.documentElement;
   var nb = document.querySelector('.navband');
   var band = document.querySelector('.heroband');
+  var paper = document.querySelector('.paper');
   var btn = document.querySelector('.herosound button');
 
   /* Data Saver asks for exactly this: no two minutes of video nobody clicked. */
@@ -78,9 +87,23 @@
     var top = nb ? nb.getBoundingClientRect().height : 0;
     var h = Math.max(0, Math.min(H - top, W * 9 / 16));
     if (band) band.style.height = h + 'px';
-    v.style.top = top + 'px';
-    v.style.height = h + 'px';
+    v.style.top = dis.style.top = top + 'px';
+    v.style.height = dis.style.height = h + 'px';
+    root.style.setProperty('--hero-top', top + 'px');
+    root.style.setProperty('--hero-end', top + h + 'px');
   }
+
+  /* The dissolve. The poster is already decoded, so this fetches nothing. */
+  var dis = document.createElement('img');
+  dis.alt = '';
+  dis.className = 'hero-dissolve';
+  dis.src = v.poster;
+  hero.appendChild(dis);
+  v.addEventListener('timeupdate', function () {
+    var left = v.duration - v.currentTime;
+    if (left < 1.6) dis.classList.add('on');
+    else if (!v.seeking && v.readyState > 2) dis.classList.remove('on');
+  });
 
   var dir = v.getAttribute('data-hls');
   var hls = null, ready = false, stopped = false;
@@ -150,8 +173,14 @@
     };
     document.head.appendChild(s);
   }
+  /* Can anybody tell that it is playing? */
+  function wanted() {
+    return inView || !v.muted ||
+      !paper || paper.getBoundingClientRect().width < root.clientWidth;
+  }
   function play() {
-    if (still || document.hidden || !inView) return;
+    if (still || document.hidden) return;
+    if (!wanted()) { v.pause(); return; }
     load();
     if (!ready) return;                 /* attach() calls back when it is */
     if (hls && stopped) { hls.startLoad(); stopped = false; }
@@ -161,29 +190,18 @@
     if (p && p.catch) p.catch(function () {});
   }
 
-  var fadeT = 0;
-  function hide() {
-    inView = false;
-    document.body.classList.add('hero-idle');
-    clearTimeout(fadeT);
-    fadeT = setTimeout(function () { v.pause(); }, 380);
-  }
-  function show() {
-    inView = true;
-    clearTimeout(fadeT);
-    document.body.classList.remove('hero-idle');
-    play();
-  }
-
   var io = null;
   function observe() {
     if (io) return;
     if ('IntersectionObserver' in window && band) {
       io = new IntersectionObserver(function (e) {
-        if (e[0].isIntersecting) show(); else hide();
-      }, { threshold: 0 });
+        inView = e[e.length - 1].isIntersecting;
+        /* The narrow button drops its label once the film has gone (style.css). */
+        document.body.classList.toggle('hero-past', !inView);
+        play();
+      }, { threshold: 0, rootMargin: '-60px 0px 0px 0px' });
       io.observe(band);
-    } else show();
+    } else { inView = true; play(); }
   }
 
   function sound(on) {
@@ -193,7 +211,7 @@
   if (btn) btn.addEventListener('click', function () {
     sound(v.muted);
     /* Also the way back from a refused autoplay: this click is a gesture. */
-    if (!v.muted) play();
+    play();
   });
 
   document.body.classList.add('hero-live');
@@ -204,7 +222,7 @@
   var rt;
   window.addEventListener('resize', function () {
     clearTimeout(rt);
-    rt = setTimeout(resize, 180);
+    rt = setTimeout(function () { resize(); if (io) play(); }, 180);
   });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) v.pause(); else play();
@@ -215,9 +233,8 @@
     if (still) {
       sound(false);
       if (io) { io.disconnect(); io = null; }
-      clearTimeout(fadeT);
-      document.body.classList.remove('hero-idle');
       v.pause();
+      dis.classList.remove('on');
       if (hls) { hls.stopLoad(); stopped = true; }
       if (ready) v.currentTime = 0;    /* back to the poster's frame */
     } else observe();
