@@ -1080,7 +1080,7 @@ body.home.hero-idle #hero { opacity: 0; }
   left: 0;
   width: 100%;
   object-fit: cover;
-  background: #1f1b1a;   /* median of the poster's corners: #111012 to #2f2a28 */
+  background: #25262c;   /* median of the poster (hero-nocturne-v9.webp) */
 }
 body.home:not(.hero-live) #hero video { display: none; }
 /* The Sound button. A zero-height, full-width row at the band's bottom edge:
