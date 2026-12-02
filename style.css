@@ -1080,7 +1080,7 @@ body.home.hero-idle #hero { opacity: 0; }   /* hero.js only: the film stays (her
   left: 0;
   width: 100%;
   object-fit: cover;
-  background: #25262c;   /* median of the poster (hero-nocturne-v9.webp) */
+  background: #121d21;   /* median of the poster (hero-nocturne-rust2.webp) */
 }
 body.home:not(.hero-live) #hero video { display: none; }
 /* The end of the film dissolves to its first frame (hero-video.js). In takes
