@@ -1209,7 +1209,8 @@ body.home .heroband { height: 0; }
    it does not draw one. Home page only: every other page's h2 has prose above
    it and keeps its rule. The hr is in the selector because one sits between
    them in the markup and renders nothing (hr { display: none }). */
-body.home main > h1 + hr + h2 {
+body.home main > h1 + hr + h2,
+body.home main > h1 + .holdnote + hr + h2 {
   border-top: 0;
   margin-top: 28px;
   padding-top: 0;
