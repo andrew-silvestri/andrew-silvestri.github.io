@@ -104,6 +104,11 @@
 @font-face { font-family: "Perfidy Text Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 600 700; font-style: normal; size-adjust: 87.98%; ascent-override: 109.11%; descent-override: 32.96%; line-gap-override: 0%; }
 @font-face { font-family: "Perfidy Display Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); font-weight: 600; font-style: normal; size-adjust: 83.21%; ascent-override: 115.37%; descent-override: 34.85%; line-gap-override: 0%; }
 @font-face { font-family: "Perfidy Mono Fallback"; src: local("Consolas"), local("Liberation Mono"), local("Menlo"); font-weight: 400; font-style: normal; size-adjust: 101.85%; ascent-override: 94.25%; descent-override: 28.47%; line-gap-override: 0%; }
+/* The rest of the Perfidy family, for text set in them with the Site Editor's
+   font menu (2026-12-04). A browser only downloads a face a page uses. */
+@font-face { font-family: "Perfidy Display"; src: url("assets/perfidy/PerfidyDisplay-Light.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Perfidy Display"; src: url("assets/perfidy/PerfidyDisplay-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Perfidy SemiMono"; src: url("assets/perfidy/PerfidySemiMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 
 
 * { box-sizing: border-box; }
